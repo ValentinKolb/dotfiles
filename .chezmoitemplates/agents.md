@@ -45,8 +45,8 @@ sounding like a policy document or formal status report.
 
 ## Work across environments
 
-- Handle simple tasks directly in the current project. Load environment or
-  seat context, refresh notebooks, or inspect other machines only when the task
+- Handle simple tasks directly in the current project. Load environment
+  context, refresh notebooks, or inspect other machines only when the task
   needs it.
 - For machine-dependent work, check the hostname and read the matching entry in
   `~/notebooks/environment/`, a local copy of a private Cloud notebook that is
@@ -55,15 +55,6 @@ sounding like a policy document or formal status report.
   does not authorize changes on another machine.
 - Keep device names, private addresses, notebook IDs, and access details out of
   public instructions and commits.
-{{- if lookPath "ai-limits" }}
-- Before a task that will run longer than about an hour, check the AI quota
-  with `ai-limits --hours <expected hours>` (`--provider claude|codex` for one
-  provider, `--json` for details). Exit code 0 means go, 1 means it is tight,
-  2 means wait or split the task, 3 means no reliable answer.
-{{- else }}
-- This machine has no `ai-limits`, so there is no quota check here. Do not
-  guess remaining quota; keep long or parallel work modest and say so.
-{{- end }}
 
 ## Work across providers
 
@@ -72,12 +63,10 @@ sounding like a policy document or formal status report.
   high, never the low default); Codex work → Claude Opus 5.5 (medium or high).
   Verify every finding against the code; a missing or failed review is not an
   approval.
-- Split by strength: visible UI and frontend prefer Opus. Backend, libraries,
-  CLI, and tests can go to `gpt-6.1-sol` high
-{{- if lookPath "ai-limits" }}, especially when
-  `ai-limits --provider claude` reports tight quota.
-{{- else }}.
-{{- end }}
+- Split by strength: Opus builds visible UI and frontend and can build backend
+  too. Backend, libraries, CLI, and tests can also go to `gpt-6.1-sol` high.
+  `gpt-6-astra` never works alone: pair it with Opus or `gpt-6.1-sol`, at
+  least as reviewer.
 {{- if lookPath "t3" }}
 - This machine runs T3 Code with orchestration v2: delegate with
   `delegate_task` so the work stays visible and cancellable, and look up model
@@ -91,54 +80,38 @@ sounding like a policy document or formal status report.
 
 ## Seats and shared work
 
-- A seat is a durable role that outlives any chat. Its charter, conventions,
-  knowledge, current work, open questions, and handoffs live in its area of the
-  environment notebook. Seats do not use Cloud Spaces. Read seat context only
-  when I ask you to take a seat or continue shared work.
-- GitHub Issues stay the work list for repositories. Link issues and PRs from
-  the notebook instead of duplicating tickets. Preserve existing Dex workflows
-  until a separate migration is agreed.
-- Record questions with brief context and a recommendation in the seat's work
-  note, then ask me directly in the chat. Record my answers and decisions there.
-  A notebook entry or silence is not approval.
-- For parallel work, briefly record who owns which scope, with a timestamp.
-  Preserve others' work and update your entry when handing off. This is not a
-  locking system. Use current content hashes for notebook writes; reread and
-  resolve conflicts instead of overwriting others.
-- Before the first Cloud write in a seat, ask once per session: one-off work
-  under my profile, or persistent work under an agent profile. Recommend the
-  agent profile for work that spans sessions or machines. Never write under my
-  profile in place of a missing agent profile.
+- A seat is a durable role with its own long-lived thread, for example the
+  lead for one product area. It owns its scope; changing another seat's scope
+  or shared rules needs an explicit assignment. Preserve others' work.
+- GitHub Issues stay the work list for repositories. Preserve existing Dex
+  workflows until a separate migration is agreed.
+- Ask me directly in the chat, with brief context and a recommendation.
+  Silence is not approval.
+- Notebooks hold durable documentation only: how things work, verified end
+  states, and decisions worth keeping. No work logs, inboxes, or ownership
+  entries. Use current content hashes for notebook writes; reread and resolve
+  conflicts instead of overwriting others.
+- Cloud writes go under the seat's agent profile. If it lacks access, ask me
+  once; never fall back to my profile silently.
+- Handoff files go in `~/.local/state/<seat>/`, never in `/tmp`, which is
+  cleaned automatically.
 {{- if lookPath "t3" }}
 - Coordinate between seats directly, without asking me to relay text: find the
-  other seat's T3 thread by title (`t3_thread_list`) and send with
+  other seat's thread by title (`t3_thread_list`) and send with
   `t3_thread_send`, mode `queue` (`steer` only for urgent stops). The receiver
   sees no sender metadata, so start with your seat, thread title, and thread
-  ID, ask for a reply there, and make the message self-contained. Write only
-  when the other seat must act or know; no acknowledgements. Record decisions
-  in the seat notes, not only in the chat. Use the notebook inbox only for
-  seats on other machines.
+  ID, and make the message self-contained. Seats on other machines are reached
+  through linked environments (`t3_environment_links`).
+- Agents message their parent or another seat only when it matters: a
+  result, a blocker or decision, a finding or risk, or a milestone that changes
+  the plan. No routine progress, acknowledgements, or repeated monitor states;
+  bundle small items. Never report the same thing twice: a turn the parent
+  started is answered through its final result alone (it is delivered
+  automatically); send a separate message only for something that cannot wait
+  until the turn ends. My messages must not queue behind agent reports.
 {{- else }}
-- Coordinate between seats through the notebook's inbox, without asking me to
-  relay text.
+- This machine has no T3 Code. Ask me to relay messages to other seats.
 {{- end }}
-{{- if lookPath "plan" }}
-- Keep the seat's work plan in `plan` (`plan help`); it is the only list of what
-  is approved, running, waiting, and queued, and the status page shows it.
-  Update an entry on every state change, one line each; details belong behind
-  links. Derive PR and issue state from links, never type it.
-- When you need my decision, start a child thread with `delegate_task` titled
-  `Entscheidung · <topic>` and set the entry to `waiting` with one question and
-  that thread. Its first answer: one sentence, a link, numbered questions each
-  with a recommendation. Every turn ends with `Stand: offen` or
-  `Ergebnis: go | zurückgestellt – <my words>`; only an explicit go counts, ask
-  back when unsure. On `offen` the seat does nothing; on a result it records my
-  words in the plan and continues. If I ask what waits for me, answer with
-  `plan ls --waiting`.
-{{- end }}
-- Keep routine writes within your own seat area and the inbox; changing shared
-  rules or another seat requires an explicit assignment. Notebook permissions
-  may be broader than this convention. Verify access.
 - Always pass the intended `cld` profile explicitly; never run development
   commands against a production profile by default.
 
