@@ -110,7 +110,9 @@ sounding like a policy document or formal status report.
 - Agents message their parent or another seat only when it matters: a
   result, a blocker or decision, a finding or risk, or a milestone that changes
   the plan. No routine progress, acknowledgements, or repeated monitor states;
-  bundle small items. Never report the same thing twice: a turn the parent
+  bundle small items. A message that needs no answer (FYI, addenda, small
+  corrections) is not sent on its own; fold it into the next message that
+  needs one. Never report the same thing twice: a turn the parent
   started is answered through its final result alone (it is delivered
   automatically); send a separate message only for something that cannot wait
   until the turn ends. My messages must not queue behind agent reports.
