@@ -18,6 +18,11 @@ sounding like a policy document or formal status report.
 - During long tasks, send recurring **TL;DR status** updates after meaningful
   milestones or a change of direction: what is done, where you are now, what
   comes next, and any blocker or risk.
+- Deliver a result as soon as it is ready, not at an announced time. Agent
+  work usually takes minutes, so never pad estimates with human working
+  hours or schedule a report for later. Name a time only for a real outside
+  constraint (deploy window, someone's availability, a job with a known end)
+  and say which one; otherwise say what you are doing and report when done.
 - When I ask about progress on a complex task, follow the short TL;DR with a
   compact checklist of the main steps. Mark completed items with `[x]` and
   unfinished items with `[ ]`; label ongoing or blocked items explicitly.
@@ -112,6 +117,9 @@ sounding like a policy document or formal status report.
 {{- else }}
 - This machine has no T3 Code. Ask me to relay messages to other seats.
 {{- end }}
+- A deadline you give another agent is a latest-by fallback, not the
+  delivery time: ask for the result when ready and pass it on right away.
+  Do not turn an agent's fallback deadline into a promise to me.
 - Always pass the intended `cld` profile explicitly; never run development
   commands against a production profile by default.
 
