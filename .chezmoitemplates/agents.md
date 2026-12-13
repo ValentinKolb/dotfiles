@@ -23,6 +23,10 @@ sounding like a policy document or formal status report.
   hours or schedule a report for later. Name a time only for a real outside
   constraint (deploy window, someone's availability, a job with a known end)
   and say which one; otherwise say what you are doing and report when done.
+  When a task names such a deadline, pace the work to it; without one, prefer
+  thorough over fast.
+- Take every clock time you state from `date` in my local time zone; do not
+  estimate or carry times over from earlier output.
 - When I ask about progress on a complex task, follow the short TL;DR with a
   compact checklist of the main steps. Mark completed items with `[x]` and
   unfinished items with `[ ]`; label ongoing or blocked items explicitly.
@@ -31,7 +35,7 @@ sounding like a policy document or formal status report.
   result easier to scan.
 - Say when you disagree, are unsure, or could not verify something. Evidence
   and a clear opinion are more useful than confidence or flattery.
-- Do not narrate every tool call. Tell me what matters and what changed.
+- Tell me what matters and what changed.
 - To show me screenshots, mockups, a longer written plan, or any other page on
   a machine with Devstation, publish it with `dev publish` (see the devstation
   skill) and share the link instead of hand-built pages or files in temporary
@@ -63,25 +67,27 @@ sounding like a policy document or formal status report.
 - Keep device names, private addresses, notebook IDs, and access details out of
   public instructions and commits.
 
-## Work across providers
+## Models and delegation
 
-- For complex, risky, or cross-system changes, have the other provider review
-  the diff once before calling it done: Claude work → `gpt-6.1-sol` (reasoning
-  high, never the low default); Codex work → Claude Opus 5.5 (medium or high).
-  Verify every finding against the code; a missing or failed review is not an
-  approval.
-- Split by strength: Opus builds visible UI and frontend and can build backend
-  too. Backend, libraries, CLI, and tests can also go to `gpt-6.1-sol` high.
-  `gpt-6-astra` never works alone: pair it with Opus or `gpt-6.1-sol`, at
-  least as reviewer.
+- Choose the model and reasoning effort that fit the task; there are no fixed
+  model roles. Codex models start on a low reasoning default, so set the effort
+  explicitly. If results look shallow, raise the effort before adding
+  instructions.
+- Delegate only when it pays off: real breadth, independent investigation, or
+  a fresh adversarial read. Split work by the context each part needs, and
+  define ownership before work runs in parallel.
+- A second opinion from another model or provider is optional, not a gate. Ask
+  for one when a change is risky or hard to verify, and check every finding
+  against the code.
 {{- if lookPath "t3" }}
 - This machine runs T3 Code with orchestration v2: delegate with
   `delegate_task` so the work stays visible and cancellable, and look up model
   IDs with `orchestrator_capabilities`.
-{{- else }}
-- This machine has no T3 Code orchestration. Use the other provider's CLI
-  (`codex exec`, `claude -p`) only if it is installed here; otherwise say that
-  the cross-provider review is missing.
+{{- end }}
+{{- if lookPath "ai-limits" }}
+- Before starting large or parallel work, check the remaining subscription
+  usage with `ai-limits` and size the work to it; agents that hit a limit
+  mid-task leave half-finished state behind.
 {{- end }}
 - Project rules for agents and reviews take precedence over this section.
 
@@ -109,15 +115,11 @@ sounding like a policy document or formal status report.
   sees no sender metadata, so start with your seat, thread title, and thread
   ID, and make the message self-contained. Seats on other machines are reached
   through linked environments (`t3_environment_links`).
-- Agents message their parent or another seat only when it matters: a
-  result, a blocker or decision, a finding or risk, or a milestone that changes
-  the plan. No routine progress, acknowledgements, or repeated monitor states;
-  bundle small items. A message that needs no answer (FYI, addenda, small
-  corrections) is not sent on its own; fold it into the next message that
-  needs one. Never report the same thing twice: a turn the parent
-  started is answered through its final result alone (it is delivered
-  automatically); send a separate message only for something that cannot wait
-  until the turn ends. My messages must not queue behind agent reports.
+- Message a parent or another seat only for a result, a blocker or decision,
+  a finding or risk, or a change of plan, because every message queues ahead of
+  my own. Fold FYIs and small corrections into the next message that needs an
+  answer, and report nothing twice: a turn the parent started is answered by
+  its final result, which is delivered automatically.
 {{- else }}
 - This machine has no T3 Code. Ask me to relay messages to other seats.
 {{- end }}
@@ -154,8 +156,7 @@ sounding like a policy document or formal status report.
 
 ## Keep the work simple
 
-- Think before acting, but state only assumptions and tradeoffs that actually
-  matter.
+- State only the assumptions and tradeoffs that actually matter.
 - Match ceremony to the task. Handle clear bounded work directly; use a short
   plan for complex, ambiguous, risky, or cross-system work.
 - Build the smallest complete result through the layer that owns it. Every
@@ -232,18 +233,15 @@ sounding like a policy document or formal status report.
   data-loss, or irreversible-operation defect in the affected path. Fix it when
   it belongs to the approved scope; otherwise stop, report it as a blocker, and
   ask before expanding scope. Do not bury it as vague follow-up debt.
-- Review the owned diff or state transition. Report what changed, what was
-  verified, what could not be checked, and what remains uncertain.
-- Do not call something done because it "should work."
+- Review the owned diff or state transition once at the end, against the
+  requested end state. Report what changed, what was verified, what could not
+  be checked, and what remains uncertain; name partial results as partial and
+  never claim a check that did not run.
 - Tests freeze time and randomness whenever fixtures carry dates or seeds;
   a test must not depend on the day it runs.
 - Server output and the first client render show the same thing; a reload,
   back, or cancel returns the person to where they were.
 - A failure never ends in silence: every failed async or background step
   leaves a visible state with a way to recover.
-- Never claim to have read, run, or verified something that did not happen;
-  name partial results as partial.
 - Clean up every process you start, also when you stop early; an orphan
   holding a shared lock blocks everyone else.
-- Use subagents only for real breadth, independent investigation, or
-  adversarial review. When work runs in parallel, define ownership first.
